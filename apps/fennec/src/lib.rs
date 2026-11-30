@@ -72,12 +72,11 @@ enum Commands {
     },
 }
 
-fn main() -> Result<()> {
+pub fn run() -> Result<()> {
     let subscriber = FmtSubscriber::builder()
         .with_max_level(Level::INFO)
         .finish();
-    tracing::subscriber::set_global_default(subscriber)
-        .context("Setting default tracing subscriber failed")?;
+    let _ = tracing::subscriber::set_global_default(subscriber);
 
     info!("🦊 Initializing Fennec Compatibility Layer...");
 
