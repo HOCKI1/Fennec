@@ -24,11 +24,32 @@ struct Cli {
 enum Commands {
     /// Runs a game executable with all performance optimizations enabled
     Run {
-        #[arg(short, long)]
-        exe: PathBuf,
+        /// Game executable path (positional)
+        #[arg(index = 1)]
+        exe: Option<PathBuf>,
+
+        /// Game executable path (flag variant --exe / -e)
+        #[arg(short = 'e', long = "exe")]
+        target_exe: Option<PathBuf>,
 
         #[arg(short, long)]
         game_dir: Option<PathBuf>,
+
+        /// Execute the title main entry point
+        #[arg(long, default_value_t = true)]
+        execute: bool,
+
+        /// Target console hardware profile: series-x, series-s
+        #[arg(long, default_value = "series-x")]
+        console: String,
+
+        /// Unimplemented function handling policy: trap, zero
+        #[arg(long, default_value = "trap")]
+        unimplemented: String,
+
+        /// Strict HLE checking without host pass-through
+        #[arg(long, default_value_t = false)]
+        strict: bool,
 
         #[arg(long, default_value = "8")]
         uma_windows: usize,
@@ -49,19 +70,19 @@ enum Commands {
         mip_drop: bool,
 
         /// Target internal render upscaling backend (fsr2, xess, pass)
-        #[arg(long, default_value = "fsr2")]
+        #[arg(long, default_value = "pass")]
         upscaler: String,
     },
 
     /// Scans a game executable for CPU instruction incompatibilities (CLZERO on Intel, etc.)
     ScanCpu {
-        #[arg(short, long)]
+        #[arg(index = 1)]
         exe: PathBuf,
     },
 
     /// Parses and validates a console PSO cache file
     InspectPso {
-        #[arg(short, long)]
+        #[arg(index = 1)]
         pso: PathBuf,
     },
 
@@ -85,7 +106,12 @@ pub fn run() -> Result<()> {
     match cli.command {
         Commands::Run {
             exe,
+            target_exe,
             game_dir,
+            execute,
+            console,
+            unimplemented,
+            strict,
             uma_windows,
             wave_lanes,
             vram_profile,
@@ -93,12 +119,19 @@ pub fn run() -> Result<()> {
             mip_drop,
             upscaler,
         } => {
+            let exe = exe
+                .or(target_exe)
+                .context("Missing game executable path. Provide as positional argument or with --exe")?;
             let game_root = game_dir.unwrap_or_else(|| exe.parent().unwrap_or(&exe).to_path_buf());
             let data_root = PathBuf::from("fennec_data");
 
             info!("Configuring environment:");
             info!("  Executable:   {:?}", exe);
             info!("  Game Root:    {:?}", game_root);
+            info!("  Console Mode: {}", console);
+            info!("  Execute Main: {}", execute);
+            info!("  Unimplemented: {}", unimplemented);
+            info!("  Strict HLE:   {}", strict);
             info!("  UMA Windows:  {} ({} GiB aperture)", uma_windows, uma_windows * 4);
             info!("  VRAM Profile: {} target", vram_profile);
             info!("  Transient RT: {}", if transient_aliasing { "Enabled" } else { "Disabled" });
