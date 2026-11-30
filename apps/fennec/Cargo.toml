@@ -1,0 +1,22 @@
+[package]
+name = "fennec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "fennec"
+path = "src/main.rs"
+
+[dependencies]
+fennec-core.workspace = true
+fennec-loader.workspace = true
+fennec-vfs.workspace = true
+fennec-gpu.workspace = true
+fennec-shader.workspace = true
+fennec-formats.workspace = true
+
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

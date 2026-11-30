@@ -1,0 +1,11 @@
+[package]
+name = "fennec-gpu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fennec-core.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
